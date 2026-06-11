@@ -1,0 +1,40 @@
+:root {
+  --color-primary: #00f0ff;
+  --color-primary-light: #67e8f9;
+  --color-accent: #a855f7;
+  --color-accent-2: #ec4899;
+  --color-bg: #050510;
+  --color-bg-2: #0a0a1a;
+  --color-surface: rgba(15, 20, 45, 0.55);
+  --color-surface-solid: #0f1428;
+  --color-sidebar: rgba(8, 10, 28, 0.85);
+  --color-text: #e8f4ff;
+  --color-text-muted: #8ba4c4;
+  --color-border: rgba(0, 240, 255, 0.18);
+  --color-border-glow: rgba(168, 85, 247, 0.35);
+  --color-positive: #00ff9d;
+  --color-negative: #ff4d6d;
+  --color-warning: #ffb020;
+  --color-info: #00d4ff;
+
+  --glow-cyan: 0 0 20px rgba(0, 240, 255, 0.35);
+  --glow-purple: 0 0 25px rgba(168, 85, 247, 0.4);
+  --glow-pink: 0 0 20px rgba(236, 72, 153, 0.3);
+
+  --font-display: 'Orbitron', 'Segoe UI', sans-serif;
+  --font-sans: 'Exo 2', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Cascadia Code', 'Consolas', monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+
+  --shadow-sm: 0 4px 20px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 40px rgba(0, 240, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  --sidebar-width: 250px;
+  --header-height: 84px;
+  --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --glass-blur: blur(16px);
+}

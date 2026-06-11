@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proyecto Final del Curso de Finanzas Corporativas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600&family=Orbitron:wght@500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loading-spinner"></div>
+    <p>Cargando datos financieros...</p>
+  </div>
+
+  <div id="app" class="app">
+    <header class="header">
+      <button id="menu-toggle" class="menu-toggle" aria-label="Abrir menú">☰</button>
+      <div class="header__brand">
+        <h1 class="header__project-title">Proyecto Final del Curso de Finanzas Corporativas</h1>
+        <div class="header__company-info">
+          <span id="company-name" class="header__company-name">Cargando...</span>
+          <span class="header__separator">·</span>
+          <span id="company-meta" class="header__company-meta">Cargando...</span>
+        </div>
+        <div class="header__credits">Desarrollado por: Andrea Zamora, Víctor Hernández y José Salinas</div>
+      </div>
+      <div class="header__controls">
+        <label for="year-select" style="color:rgba(255,255,255,0.85);font-size:0.8rem">Año:</label>
+        <select id="year-select" class="select-control" aria-label="Seleccionar año"></select>
+      </div>
+    </header>
+
+    <nav id="sidebar" class="sidebar">
+      <ul class="sidebar__nav">
+        <li><a href="#" class="sidebar__link active" data-section="overview">Resumen</a></li>
+        <li><a href="#" class="sidebar__link" data-section="financials">Estados Financieros</a></li>
+        <li><a href="#" class="sidebar__link" data-section="indicators">Indicadores</a></li>
+        <li><a href="#" class="sidebar__link" data-section="cashflow">Flujo de Caja</a></li>
+        <li><a href="#" class="sidebar__link" data-section="benchmark">Benchmark Sectorial</a></li>
+        <li><a href="#" class="sidebar__link" data-section="trm">TRM</a></li>
+        <li><a href="#" class="sidebar__link" data-section="valuation">Valoración DCF</a></li>
+      </ul>
+      <p id="data-source" style="padding:1rem 1.25rem;font-size:0.7rem;color:rgba(255,255,255,0.5)"></p>
+    </nav>
+
+    <main class="main">
+      <!-- Resumen -->
+      <section id="section-overview" class="section active">
+        <h2 class="section__title">Resumen Ejecutivo</h2>
+        <p class="section__subtitle">Indicadores clave y alertas financieras del año seleccionado</p>
+        <div id="kpi-grid" class="kpi-grid"></div>
+        <div class="grid-2">
+          <div class="card chart-card">
+            <div class="chart-container"><canvas id="chart-sparkline"></canvas></div>
+          </div>
+          <div class="card">
+            <h3 class="chart-card__title">Alertas</h3>
+            <div id="alerts-container"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Estados Financieros -->
+      <section id="section-financials" class="section">
+        <h2 class="section__title">Estados Financieros</h2>
+        <p class="section__subtitle">Estado de resultados y situación financiera (millones COP)</p>
+        <div class="grid-2">
+          <div class="card chart-card">
+            <div class="chart-container"><canvas id="chart-income"></canvas></div>
+          </div>
+          <div class="card chart-card">
+            <div class="chart-container"><canvas id="chart-profit"></canvas></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card chart-card">
+            <div class="chart-container"><canvas id="chart-balance"></canvas></div>
+          </div>
+          <div class="card chart-card">
+            <div class="chart-container chart-container--sm"><canvas id="chart-structure"></canvas></div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:1.5rem">
+          <h3 class="chart-card__title">Estado de Resultados</h3>
+          <div id="income-table"></div>
+        </div>
+        <div class="card">
+          <h3 class="chart-card__title">Estado de Situación Financiera</h3>
+          <div id="balance-table"></div>
+        </div>
+      </section>
+
+      <!-- Indicadores -->
+      <section id="section-indicators" class="section">
+        <h2 class="section__title">Indicadores Financieros</h2>
+        <p class="section__subtitle">Ratios de liquidez, capital de trabajo, endeudamiento y rentabilidad</p>
+        <div id="indicator-tabs" class="sub-tabs"></div>
+        <div class="card chart-card">
+          <div class="chart-container"><canvas id="chart-indicators"></canvas></div>
+        </div>
+        <div class="card">
+          <div id="indicator-table"></div>
+        </div>
+      </section>
+
+      <!-- Flujo de Caja -->
+      <section id="section-cashflow" class="section">
+        <h2 class="section__title">Flujo de Caja</h2>
+        <p class="section__subtitle">Actividades operativas, de inversión y financiación</p>
+        <div class="grid-2">
+          <div class="card chart-card">
+            <div class="chart-container"><canvas id="chart-cashflow"></canvas></div>
+          </div>
+          <div class="card chart-card">
+            <div class="chart-container"><canvas id="chart-waterfall"></canvas></div>
+          </div>
+        </div>
+        <div id="cashflow-insight"></div>
+        <div class="card" style="margin-top:1rem">
+          <div id="cashflow-table"></div>
+        </div>
+      </section>
+
+      <!-- Benchmark -->
+      <section id="section-benchmark" class="section">
+        <h2 class="section__title">Benchmark Sectorial</h2>
+        <p class="section__subtitle">Comparación vs empresas del sector financiero (CIIU 6493)</p>
+        <div class="toolbar">
+          <label>Año: <select id="benchmark-year" class="select-control"></select></label>
+          <label>Peer group:
+            <select id="benchmark-level" class="select-control">
+              <option value="clase">Clase 6493</option>
+              <option value="division">División 64</option>
+              <option value="seccion">Sección K</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid-2">
+          <div class="card chart-card">
+            <div class="chart-container chart-container--lg"><canvas id="chart-benchmark"></canvas></div>
+          </div>
+          <div class="card chart-card">
+            <div class="chart-container chart-container--lg"><canvas id="chart-radar"></canvas></div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:1.5rem">
+          <h3 class="chart-card__title">Comparación vs Percentiles</h3>
+          <div id="benchmark-table"></div>
+        </div>
+        <div class="card">
+          <h3 class="chart-card__title">Ranking — Top 10 Clase 6493 (por ingresos)</h3>
+          <div id="peers-table"></div>
+        </div>
+      </section>
+
+      <!-- TRM -->
+      <section id="section-trm" class="section">
+        <h2 class="section__title">Tasa Representativa del Mercado (TRM)</h2>
+        <p class="section__subtitle">Comportamiento histórico del tipo de cambio USD/COP</p>
+        <p class="context-note">
+          La TRM se incluye como referencia macroeconómica del período analizado.
+          Los estados financieros de ADEINCO están expresados en pesos colombianos (COP).
+        </p>
+        <div class="toolbar">
+          <label>Desde: <input type="date" id="trm-from" class="date-control"></label>
+          <label>Hasta: <input type="date" id="trm-to" class="date-control"></label>
+          <div class="btn-group">
+            <button class="btn" data-trm-preset="1A">1A</button>
+            <button class="btn" data-trm-preset="3A">3A</button>
+            <button class="btn active" data-trm-preset="5A">5A</button>
+            <button class="btn" data-trm-preset="Todo">Todo</button>
+          </div>
+          <label class="toggle-label">
+            <input type="checkbox" id="trm-ma-toggle"> Media móvil 30D
+          </label>
+        </div>
+        <div id="trm-kpis" class="kpi-grid"></div>
+        <div class="card chart-card">
+          <div class="chart-container chart-container--lg"><canvas id="chart-trm"></canvas></div>
+        </div>
+
+        <!-- Análisis de Correlación TRM vs. Ingresos -->
+        <h3 class="section__title"
+          style="margin-top:2.5rem; font-size:1.1rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--color-primary-light); font-family:var(--font-display)">
+          Análisis de Correlación: TRM vs. Ingresos Operacionales
+        </h3>
+        <p class="section__subtitle" style="margin-bottom:1rem">Estudio de la relación macroeconómica del tipo de cambio
+          frente a la facturación de ADEINCO</p>
+
+        <div class="grid-2">
+          <!-- Gráfico de Dispersión (Scatter Plot) -->
+          <div class="card chart-card">
+            <h3 class="chart-card__title">Diagrama de Dispersión (Variables Normalizadas Min-Max)</h3>
+            <div class="chart-container chart-container--sm" style="margin-top:1rem">
+              <canvas id="chart-trm-correlation"></canvas>
+            </div>
+          </div>
+
+          <!-- Resultado de Pearson e Interpretación -->
+          <div class="card"
+            style="display:flex; flex-direction:column; justify-content:center; align-items:center; padding:1.5rem; text-align:center">
+            <h3 class="chart-card__title" style="margin-bottom:1rem">Coeficiente de Correlación de Pearson</h3>
+            <div id="correlation-value"
+              style="font-family:var(--font-display); font-size:3rem; font-weight:700; color:var(--color-primary); text-shadow:0 0 20px rgba(0, 240, 255, 0.4); margin-bottom:0.5rem">
+              -</div>
+            <div id="correlation-badge" class="badge"
+              style="font-size:0.85rem; padding:0.4rem 1rem; margin-bottom:1.5rem">-</div>
+            <p id="correlation-desc"
+              style="font-size:0.82rem; color:var(--color-text-muted); line-height:1.5; max-width:340px">-</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Valoración DCF -->
+      <section id="section-valuation" class="section">
+        <h2 class="section__title">Valoración por Flujos Descontados (DCF)</h2>
+        <p class="section__subtitle">Estimación del valor de las operaciones y patrimonio mediante el modelo CAPM y WACC
+        </p>
+
+        <!-- Panel de Parámetros Interactivos -->
+        <div class="card" style="margin-bottom:1.5rem">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem">
+            <h3 class="chart-card__title" style="margin:0">Parámetros del Modelo de Valoración</h3>
+            <button id="val-reset" class="btn">Restablecer Valores</button>
+          </div>
+          <div style="margin-bottom:1.25rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom:0.75rem">
+            <h4
+              style="color:var(--color-primary-light); font-size:0.9rem; font-weight:600; margin-bottom:0.25rem; font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.04em">
+              Análisis de Sensibilidad</h4>
+            <p style="color:var(--color-text-muted); font-size:0.78rem; margin:0; line-height:1.4">Ajuste las variables
+              para observar el impacto en el Valor del Patrimonio (Escenarios Optimista, Base y Pesimista)</p>
+          </div>
+          <div class="grid-2"
+            style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:1.5rem">
+            <!-- Columna 1: CAPM -->
+            <div>
+              <h4
+                style="color:var(--color-primary);font-size:0.8rem;text-transform:uppercase;margin-bottom:0.75rem;font-family:var(--font-display)">
+                Costo del Patrimonio (CAPM)</h4>
+              <div style="display:flex; flex-direction:column; gap:0.75rem">
+                <div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem">
+                    <label for="val-beta" style="font-size:0.78rem; color:var(--color-text-muted)">Beta de la Empresa
+                      (&beta;):</label>
+                    <span id="val-beta-val" style="color:var(--color-primary-light); font-weight:600">2.0</span>
+                  </div>
+                  <input type="range" id="val-beta" min="0.5" max="3.5" step="0.1" value="2.0"
+                    style="width:100%; accent-color:var(--color-primary)">
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem">
+                    <label for="val-rf" style="font-size:0.78rem; color:var(--color-text-muted)">Tasa Libre de Riesgo
+                      (Rf %):</label>
+                    <span id="val-rf-val" style="color:var(--color-primary-light); font-weight:600">4.5%</span>
+                  </div>
+                  <input type="range" id="val-rf" min="1.0" max="12.0" step="0.1" value="4.5"
+                    style="width:100%; accent-color:var(--color-primary)">
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem">
+                    <label for="val-prm" style="font-size:0.78rem; color:var(--color-text-muted)">Prima de Riesgo de
+                      Mercado (PRM %):</label>
+                    <span id="val-prm-val" style="color:var(--color-primary-light); font-weight:600">5.5%</span>
+                  </div>
+                  <input type="range" id="val-prm" min="2.0" max="10.0" step="0.1" value="5.5"
+                    style="width:100%; accent-color:var(--color-primary)">
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem">
+                    <label for="val-crp" style="font-size:0.78rem; color:var(--color-text-muted)">Prima de Riesgo País
+                      (CRP %):</label>
+                    <span id="val-crp-val" style="color:var(--color-primary-light); font-weight:600">6.0%</span>
+                  </div>
+                  <input type="range" id="val-crp" min="0.0" max="12.0" step="0.1" value="6.0"
+                    style="width:100%; accent-color:var(--color-primary)">
+                </div>
+              </div>
+            </div>
+
+            <!-- Columna 2: Deuda, Impuestos y Crecimiento -->
+            <div>
+              <h4
+                style="color:var(--color-accent);font-size:0.8rem;text-transform:uppercase;margin-bottom:0.75rem;font-family:var(--font-display)">
+                Estructura y Crecimiento</h4>
+              <div style="display:flex; flex-direction:column; gap:0.75rem">
+                <div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem">
+                    <label for="val-kd" style="font-size:0.78rem; color:var(--color-text-muted)">Costo de la Deuda (Kd
+                      %):</label>
+                    <span id="val-kd-val" style="color:var(--color-primary-light); font-weight:600">9.5%</span>
+                  </div>
+                  <input type="range" id="val-kd" min="2.0" max="18.0" step="0.1" value="9.5"
+                    style="width:100%; accent-color:var(--color-primary)">
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem">
+                    <label for="val-tax" style="font-size:0.78rem; color:var(--color-text-muted)">Tasa de Impuestos (T
+                      %):</label>
+                    <span id="val-tax-val" style="color:var(--color-primary-light); font-weight:600">35.0%</span>
+                  </div>
+                  <input type="range" id="val-tax" min="15.0" max="50.0" step="0.5" value="35.0"
+                    style="width:100%; accent-color:var(--color-primary)">
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem">
+                    <label for="val-growth" style="font-size:0.78rem; color:var(--color-text-muted)">Crecimiento
+                      Proyectado (g_proy %):</label>
+                    <span id="val-growth-val" style="color:var(--color-primary-light); font-weight:600">5.0%</span>
+                  </div>
+                  <input type="range" id="val-growth" min="0.0" max="15.0" step="0.5" value="5.0"
+                    style="width:100%; accent-color:var(--color-primary)">
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem">
+                    <label for="val-gterminal" style="font-size:0.78rem; color:var(--color-text-muted)">Crecimiento
+                      Terminal (g_term %):</label>
+                    <span id="val-gterminal-val" style="color:var(--color-primary-light); font-weight:600">4.0%</span>
+                  </div>
+                  <input type="range" id="val-gterminal" min="0.0" max="6.0" step="0.1" value="4.0"
+                    style="width:100%; accent-color:var(--color-primary)">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPIs de Valoración -->
+        <div id="valuation-kpis" class="kpi-grid">
+          <!-- Se llenará dinámicamente con: Costo de Patrimonio (Ke), WACC, Valor de Operaciones (EV), Valor de Patrimonio -->
+        </div>
+
+        <div class="grid-2">
+          <!-- Gráfico de Proyecciones -->
+          <div class="card chart-card">
+            <h3 class="chart-card__title">Comparación de Flujo de Caja Proyectado vs. Descontado (MM COP)</h3>
+            <div class="chart-container" style="margin-top:1rem">
+              <canvas id="chart-valuation"></canvas>
+            </div>
+          </div>
+
+          <!-- Estructura de Capital y Resumen del WACC -->
+          <div class="card">
+            <h3 class="chart-card__title">Estructura del Costo de Capital (WACC)</h3>
+            <div style="margin-top:1rem; display:flex; flex-direction:column; gap:0.75rem">
+              <div
+                style="display:flex; justify-content:space-between; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom:0.4rem">
+                <span style="font-size:0.8rem;color:var(--color-text-muted)">Patrimonio de Mercado (E):</span>
+                <span id="val-struct-e"
+                  style="font-family:var(--font-display);font-size:0.85rem;color:var(--color-text)">-</span>
+              </div>
+              <div
+                style="display:flex; justify-content:space-between; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom:0.4rem">
+                <span style="font-size:0.8rem;color:var(--color-text-muted)">Deuda del Balance (D):</span>
+                <span id="val-struct-d"
+                  style="font-family:var(--font-display);font-size:0.85rem;color:var(--color-text)">-</span>
+              </div>
+              <div
+                style="display:flex; justify-content:space-between; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom:0.4rem">
+                <span style="font-size:0.8rem;color:var(--color-text-muted)">Peso Patrimonio (E/V):</span>
+                <span id="val-struct-weight-e"
+                  style="font-family:var(--font-display);font-size:0.85rem;color:var(--color-primary)">-</span>
+              </div>
+              <div
+                style="display:flex; justify-content:space-between; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom:0.4rem">
+                <span style="font-size:0.8rem;color:var(--color-text-muted)">Peso Deuda (D/V):</span>
+                <span id="val-struct-weight-d"
+                  style="font-family:var(--font-display);font-size:0.85rem;color:var(--color-accent)">-</span>
+              </div>
+              <div
+                style="display:flex; justify-content:space-between; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom:0.4rem">
+                <span style="font-size:0.8rem;color:var(--color-text-muted)">Costo de Deuda Después de Impuestos:</span>
+                <span id="val-struct-kd-after"
+                  style="font-family:var(--font-display);font-size:0.85rem;color:var(--color-warning)">-</span>
+              </div>
+
+              <div class="insight-box" style="margin-top:0.5rem; font-size:0.75rem; line-height:1.4">
+                <strong>Fórmula WACC:</strong><br>
+                WACC = Ke &times; (E/V) + Kd &times; (1 - T) &times; (D/V)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla de Flujos Proyectados -->
+        <div class="card" style="margin-top:1.5rem">
+          <h3 class="chart-card__title">Tabla de Proyección a 5 Años y Descuento de Flujos</h3>
+          <div style="overflow-x:auto; margin-top:1rem">
+            <div id="valuation-table"></div>
+          </div>
+        </div>
+
+        <!-- Fórmulas Académicas Paso a Paso -->
+        <div class="card" style="margin-top:1.5rem">
+          <h3 class="chart-card__title">Desglose del Modelo Académico (Fórmulas Paso a Paso)</h3>
+          <div style="margin-top:1rem; font-size:0.82rem; color:var(--color-text-muted); line-height:1.6">
+            <div class="grid-2"
+              style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:1.5rem">
+              <div>
+                <p style="color:var(--color-primary-light);font-weight:600;margin-bottom:0.4rem">1. Costo del Patrimonio
+                  (CAPM)</p>
+                <div
+                  style="background:rgba(0,0,0,0.2); padding:0.75rem; border-radius:var(--radius-sm); border:1px solid var(--color-border); font-family:var(--font-mono)">
+                  Ke = Rf + &beta; &times; PRM + CRP<br>
+                  <span id="formula-capm-step">-</span>
+                </div>
+                <p style="margin-top:0.5rem">Calcula la tasa de rendimiento requerida por los accionistas ajustando el
+                  riesgo país y el riesgo de mercado.</p>
+              </div>
+
+              <div>
+                <p style="color:var(--color-primary-light);font-weight:600;margin-bottom:0.4rem">2. Valor Terminal
+                  (Gordon Growth)</p>
+                <div
+                  style="background:rgba(0,0,0,0.2); padding:0.75rem; border-radius:var(--radius-sm); border:1px solid var(--color-border); font-family:var(--font-mono)">
+                  TV_5 = (FCL_5 &times; (1 + g_term)) / (WACC - g_term)<br>
+                  <span id="formula-tv-step">-</span>
+                </div>
+                <p style="margin-top:0.5rem">Estima el valor residual perpetuo de la compañía a partir del año 5 bajo
+                  crecimiento constante de largo plazo.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+
+</html>
